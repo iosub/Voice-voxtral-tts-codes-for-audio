@@ -38,17 +38,13 @@ hf download mistralai/Voxtral-4B-TTS-2603 --local-dir "voxtral-tts-weights"
 ### Train Audio Reconstruction
 
 ```bash
-python training_script.py \
-  --reference-audio casual_female_clean.wav \
-  --model-path voxtral-tts-weights \
-  --num-epochs 5000 \
-  --learning-rate 0.1 \
-  --device mps  # or cuda/cpu
+python training_script.py   --reference-audio casual_female_clean.wav  --model-path voxtral-tts-weights   --num-epochs 5000   --learning-rate 0.1  --device cpu
 ```
 
 Output saved to: `checkpoints/final_output.wav`
 Saved trained codes: `checkpoints/final_codes.pt` - example how to read them at the bottom of `codecs2audio.ipynb`
-Example result (5000 epochs): `casual_female_reconstructed.wav` in root folder
+Example result (5000 epochs): `casual_female_reconstruct
+ed.wav` in root folder
 
 ### Decode Voice Embeddings
 

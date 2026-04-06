@@ -39,9 +39,13 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional
 
+import soundfile as sf
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
+# Pre-load torch._dynamo before speechbrain pollutes sys.modules with
+# lazy k2_fsa entries that crash inspect.getmodule on PyTorch 2.11.
+import torch._dynamo  # noqa: F401
 import torchaudio
 from accelerate import Accelerator
 from speechbrain.inference.classifiers import EncoderClassifier
@@ -107,7 +111,7 @@ class TrainingConfig:
     dtype: str = "float32"
     
     # Checkpointing
-    checkpoint_dir: str = "./checkpoints"
+    checkpoint_dir: str = "./checkpoints2"
     save_every: int = 10
     log_every: int = 1
     sample_every: int = 10
@@ -299,12 +303,12 @@ def load_reference_audio(
     target_duration: Optional[float] = None,
 ) -> tuple[torch.Tensor, int]:
     """Load reference audio file."""
-    waveform, sample_rate = torchaudio.load(path)
+    data, sample_rate = sf.read(path, dtype="float32")
+    waveform = torch.from_numpy(data)
     
-    if waveform.shape[0] > 1:
-        waveform = waveform.mean(dim=0, keepdim=False)
-    else:
-        waveform = waveform.squeeze(0)
+    if waveform.ndim > 1:
+        waveform = waveform.mean(dim=-1)
+    
     
     if target_duration is not None:
         target_samples = int(target_duration * sample_rate)
@@ -778,7 +782,7 @@ def main():
                        choices=["bfloat16", "float16", "float32"],
                        help="Model dtype")
     
-    parser.add_argument("--checkpoint-dir", default="./checkpoints",
+    parser.add_argument("--checkpoint-dir", default="./checkpoints2",
                        help="Checkpoint directory")
     parser.add_argument("--save-every", type=int, default=500,
                        help="Save checkpoint every N epochs")

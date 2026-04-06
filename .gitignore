@@ -37,3 +37,4 @@ ENV/
 *.tmp
 *.bak
 *.cache
+voxtral-tts-weights/
